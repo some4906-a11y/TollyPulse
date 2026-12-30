@@ -1,0 +1,56 @@
+name: Automatic Telugu movie discovery and profiles
+on:
+  workflow_dispatch:
+    inputs:
+      full_backfill:
+        description: Discover all historical films from the open catalogue
+        type: boolean
+        default: false
+  schedule:
+    - cron: '13 2 * * 1-6'
+    - cron: '13 2 * * 0'
+permissions:
+  contents: read
+concurrency:
+  group: automatic-movie-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    if: ${{ vars.OPEN_DISCOVERY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Discover and register new movie IDs
+        run: |
+          if [ "$FULL_BACKFILL" = "true" ] || [ "$SCHEDULE" = "13 2 * * 0" ]; then
+            python tools/discover_wikidata.py --all --output automatic-catalog
+          else
+            python tools/discover_wikidata.py --output automatic-catalog
+          fi
+        env:
+          FULL_BACKFILL: ${{ inputs.full_backfill }}
+          SCHEDULE: ${{ github.event.schedule }}
+          WIKIDATA_CONTACT: ${{ secrets.WIKIDATA_CONTACT }}
+          WIKIDATA_SLUG_MAP_JSON: ${{ vars.WIKIDATA_SLUG_MAP_JSON }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+      - name: Enrich available cast, genres and descriptions
+        run: |
+          python tools/wikidata_profiles.py --catalog-dir automatic-catalog --output automatic-profiles
+          python tools/wikidata_profiles.py --output automatic-profiles --upload
+        env:
+          WIKIDATA_CONTACT: ${{ secrets.WIKIDATA_CONTACT }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+      - name: Save identity conflicts for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: discovery-identity-conflicts
+          path: automatic-catalog/identity-conflicts.json
+          if-no-files-found: ignore
+          retention-days: 7

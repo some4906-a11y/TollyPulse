@@ -1,0 +1,18 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {Search,ChevronLeft,ChevronRight,ArrowUpRight} from 'lucide-react';
+import Link from 'next/link';
+import {releaseLabel,Movie,params,trackingLabels,Report,useApi} from '@/lib/data';
+import {Empty,ErrorBox,Header,Loading,MovieMark,Status} from '@/components/UI';
+export default function MoviesPage(){
+ const [draft,setDraft]=useState(''), [search,setSearch]=useState(''), [offset,setOffset]=useState(0), [year,setYear]=useState(''), [trackingStatus,setTrackingStatus]=useState('');
+ useEffect(()=>{const v=new URLSearchParams(window.location.search).get('tracking_status');if(v&&v in trackingLabels)setTrackingStatus(v);},[]);
+ const limit=24,{data,error,loading,refresh}=useApi<Report<Movie[]>>('movies?'+params({search,year,tracking_status:trackingStatus,limit,offset}));
+ const items=data?.data??[];
+ return <><Header title="Movie archive" desc="Discovered releases, currently tracked films and permanent completed archives."><Status asOf={data?.as_of} loading={loading} refresh={refresh}/></Header>
+  <form onSubmit={e=>{e.preventDefault();setOffset(0);setSearch(draft.trim());}} className="controls mb-6"><div className="flex gap-2 items-center field flex-1 max-w-lg"><Search size={18} color="#9daec2"/><input aria-label="Search movies" className="bg-transparent w-full outline-none" placeholder="Search movie title…" value={draft} maxLength={100} onChange={e=>setDraft(e.target.value)}/></div><label className="label-control">Release year<input className="field w-28" type="number" min={1900} max={2200} placeholder="All" value={year} onChange={e=>{setYear(e.target.value);setOffset(0);}}/></label><label className="label-control">Tracking status<select className="field" aria-label="Tracking status" value={trackingStatus} onChange={e=>{setTrackingStatus(e.target.value);setOffset(0);}}><option value="">All movies</option>{Object.entries(trackingLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><button type="submit" className="btn primary">Search</button>{search&&<button type="button" className="btn" onClick={()=>{setDraft('');setSearch('');setOffset(0);}}>Clear</button>}</form>
+  {error&&<div className="mb-5"><ErrorBox message={error} retry={refresh}/></div>}
+  {loading&&!data?<div className="panel"><Loading/></div>:items.length===0?<div className="panel"><Empty title={search?'No matching movies':'No registered movies'} message={search?'Try a different movie title.':'Films appear as configured discovery feeds and the open catalogue are imported.'}/></div>:<div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">{items.map(m=><Link key={m.id} href={'/movies/'+m.slug} className="panel p-5 hover:border-[#8d754a] transition-colors"><div className="flex items-start gap-3"><MovieMark/><div className="min-w-0 flex-1"><h2 className="text-lg font-bold break-words">{m.title}</h2><div className="sub text-xs mt-1">{releaseLabel(m)}</div></div><ArrowUpRight size={17} className="text-accent shrink-0"/></div><div className="mt-5 flex justify-between items-center"><span className={"tag "+(m.tracking_status==='tracking'?'good':'')}>{trackingLabels[m.tracking_status]??"Catalogued"}{m.final_verdict?" · "+m.final_verdict.replaceAll("_"," "):""}</span><span className="action">View report</span></div></Link>)}</div>}
+  <div className="controls justify-end mt-6"><button className="btn" disabled={offset===0||loading} onClick={()=>setOffset(Math.max(0,offset-limit))}><ChevronLeft size={16}/>Previous</button><span className="sub">Page {offset/limit+1}</span><button className="btn" disabled={items.length<limit||loading} onClick={()=>setOffset(offset+limit)}>Next<ChevronRight size={16}/></button></div>
+ </>;
+}

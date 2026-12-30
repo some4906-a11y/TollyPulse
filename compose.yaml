@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: boxoffice
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?Set INGEST_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database:/project/database:ro
+      - ./infra:/project/infra:ro
+      - ./infra/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U postgres -d boxoffice"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server","--save","","--appendonly","no","--maxmemory","128mb","--maxmemory-policy","allkeys-lru"]
+    restart: unless-stopped
+  api:
+    build: ./apps/api
+    environment:
+      DB_HOST: db
+      DB_NAME: boxoffice
+      DB_USER: boxoffice_api
+      DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+      INGEST_DB_USER: boxoffice_ingest
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?Set INGEST_DB_PASSWORD in .env}
+      REDIS_URL: redis://redis:6379/0
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Set ADMIN_TOKEN in .env}
+      ADMIN_ACTOR: owner
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      LIVE_BUCKET_SECONDS: "15"
+      DB_POOL_MAX: "10"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+  web:
+    build: ./apps/web
+    environment:
+      API_BASE_URL: http://api:8000
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Set ADMIN_TOKEN in .env}
+      ADMIN_ACCESS_PASSWORD: ${ADMIN_ACCESS_PASSWORD:?Set ADMIN_ACCESS_PASSWORD in .env}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?Set ADMIN_SESSION_SECRET in .env}
+      PUBLIC_SITE_URL: http://localhost:3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+volumes:
+  pgdata:

@@ -1,0 +1,87 @@
+{
+  "source": {
+    "code": "telugu-rise-trade",
+    "name": "Telugu Rise trade reporting",
+    "kind": "public_report",
+    "authorization_reference": "Manual source-attributed factual report or original summary; no automated upstream access"
+  },
+  "reports": [
+    {
+      "movie_slug": "reality-2026",
+      "source_url": "https://telugurise.com/en/reality-box-office-day-one-collection",
+      "currency_code": "INR",
+      "published_on": "2026-12-26",
+      "quality": "trade_estimate",
+      "report_key": "reality-total-budget-20261226",
+      "metric": "total_budget",
+      "scope": "film",
+      "amount_minor": 35000000000,
+      "notes": "Unofficial production and promotion estimate; not an audited production cost."
+    },
+    {
+      "movie_slug": "reality-2026",
+      "source_url": "https://telugurise.com/en/reality-box-office-day-one-collection",
+      "currency_code": "INR",
+      "published_on": "2026-12-26",
+      "quality": "trade_estimate",
+      "report_key": "reality-ap-tg-rights-20261226",
+      "metric": "theatrical_rights",
+      "scope": "territory",
+      "scope_code": "AP_TG",
+      "amount_minor": 12500000000,
+      "rights_type": "estimated_value"
+    },
+    {
+      "movie_slug": "reality-2026",
+      "source_url": "https://telugurise.com/en/reality-box-office-day-one-collection",
+      "currency_code": "INR",
+      "published_on": "2026-12-26",
+      "quality": "trade_estimate",
+      "report_key": "reality-overseas-rights-20261226",
+      "metric": "theatrical_rights",
+      "scope": "overseas",
+      "amount_minor": 2500000000,
+      "rights_type": "estimated_value"
+    },
+    {
+      "movie_slug": "reality-2026",
+      "source_url": "https://telugurise.com/en/reality-box-office-day-one-collection",
+      "currency_code": "INR",
+      "published_on": "2026-12-26",
+      "quality": "trade_estimate",
+      "report_key": "reality-roi-rights-20261226",
+      "metric": "theatrical_rights",
+      "scope": "territory",
+      "scope_code": "ROI",
+      "amount_minor": 1500000000,
+      "rights_type": "estimated_value",
+      "notes": "Reported combined Karnataka and other Indian markets outside AP/TG."
+    },
+    {
+      "movie_slug": "reality-2026",
+      "source_url": "https://telugurise.com/en/reality-box-office-day-one-collection",
+      "currency_code": "INR",
+      "published_on": "2026-12-26",
+      "quality": "trade_estimate",
+      "report_key": "reality-worldwide-rights-20261226",
+      "metric": "theatrical_rights",
+      "scope": "worldwide",
+      "amount_minor": 16500000000,
+      "amount_high_minor": 17500000000,
+      "rights_type": "estimated_value",
+      "notes": "Worldwide range; overlaps regional estimates and must not be added to them."
+    },
+    {
+      "movie_slug": "reality-2026",
+      "source_url": "https://telugurise.com/en/reality-box-office-day-one-collection",
+      "currency_code": "INR",
+      "published_on": "2026-12-26",
+      "quality": "trade_estimate",
+      "report_key": "reality-break-even-share-20261226",
+      "metric": "break_even_share",
+      "scope": "worldwide",
+      "amount_minor": 17500000000,
+      "notes": "Indicative distributor share target, not gross collection."
+    }
+  ]
+}

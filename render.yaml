@@ -1,0 +1,38 @@
+# Optional Render Blueprint. Fill sync:false entries in the dashboard.
+# Create and migrate Supabase first and upload its CA certificate to Render Secret Files.
+services:
+  - type: web
+    name: telugu-box-office-api
+    runtime: python
+    plan: free
+    rootDir: apps/api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health/ready
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NAME
+        value: postgres
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: INGEST_DB_USER
+        sync: false
+      - key: INGEST_DB_PASSWORD
+        sync: false
+      - key: DB_POOL_MAX
+        value: "4"
+      - key: PGSSLMODE
+        value: verify-full
+      - key: PGSSLROOTCERT
+        value: /etc/secrets/supabase-ca.crt
+      - key: REDIS_URL
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false

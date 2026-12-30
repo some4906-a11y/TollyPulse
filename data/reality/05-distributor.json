@@ -1,0 +1,23 @@
+{
+  "source": {
+    "code": "telugu-cinema-producer-interview",
+    "name": "Telugu Cinema producer interview",
+    "kind": "public_report",
+    "authorization_reference": "Manual source-attributed factual report or original summary; no automated upstream access"
+  },
+  "reports": [
+    {
+      "movie_slug": "reality-2026",
+      "report_key": "reality-nizam-distributor-interview",
+      "source_url": "https://telugucinema.com/interviews/reality-will-be-the-biggest-success-of-kiran-abbavarams-career-producer-sudhakar-chaganti",
+      "metric": "theatrical_rights",
+      "scope": "territory",
+      "scope_code": "NIZAM",
+      "currency_code": "INR",
+      "rights_type": "unspecified",
+      "distributor": "Mythri Movie Makers",
+      "quality": "producer_reported",
+      "notes": "Producer interview identifies the distributor; contract value was not disclosed."
+    }
+  ]
+}

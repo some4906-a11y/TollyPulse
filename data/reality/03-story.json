@@ -1,0 +1,24 @@
+{
+  "source": {
+    "code": "reality-film-listing",
+    "name": "BookMyShow film listing",
+    "kind": "public_report",
+    "authorization_reference": "Manual source-attributed factual report or original summary; no automated upstream access"
+  },
+  "profiles": [
+    {
+      "movie_slug": "reality-2026",
+      "profile_key": "reality-story-2026-12-29",
+      "source_url": "https://in.bookmyshow.com/movies/Hyderabad/reality/ET00526620",
+      "text_license": "original_summary",
+      "description": "Telugu romantic family comedy.",
+      "synopsis": "Aanandam hopes for a quiet life and a low-key marriage, but his relationship with Alochana is complicated by political interference. The wedding plans spiral into chaos, forcing him to confront the consequences.",
+      "genres": [
+        "Comedy",
+        "Family",
+        "Romance"
+      ],
+      "runtime_minutes": 164
+    }
+  ]
+}

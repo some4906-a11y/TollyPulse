@@ -1,0 +1,4 @@
+{
+ "source":{"code":"fictional-final-trade","name":"Fictional trade report (TEST ONLY)","kind":"distributor","authorization_reference":"Synthetic example only"},
+ "reports":[{"movie_slug":"example-new-release-2027","report_key":"fictional-final-verdict-001","source_url":"https://example.org/film/123/final","metric":"verdict","scope":"worldwide","verdict":"hit","is_final":true,"run_ended_on":"2027-03-01","published_on":"2027-03-02","quality":"distributor_reported","notes":"Fictional example; never publish as real data."}]
+}

@@ -1,0 +1,31 @@
+name: Authorized box office feed
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: authorized-box-office-feed
+  cancel-in-progress: false
+jobs:
+  import:
+    if: ${{ vars.AUTHORIZED_FEED_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/sync_authorized_feed.py
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+          FEED_URL: ${{ secrets.FEED_URL }}
+          FEED_TOKEN: ${{ secrets.FEED_TOKEN }}
+          FEED_PERMISSION_REFERENCE: ${{ secrets.FEED_PERMISSION_REFERENCE }}
+          FEED_TYPE: ${{ vars.FEED_TYPE }}
+          PILOT_MOVIE_SLUG: ${{ vars.PILOT_MOVIE_SLUG }}
+          AUTHORIZED_FEEDS_JSON: ${{ secrets.AUTHORIZED_FEEDS_JSON }}
+          TRACKING_MODE: ${{ vars.TRACKING_MODE }}

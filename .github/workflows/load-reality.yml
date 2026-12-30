@@ -1,0 +1,20 @@
+name: Load Reality 2026 pilot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: reality-pilot
+  cancel-in-progress: false
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/load_reality_pilot.py
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}

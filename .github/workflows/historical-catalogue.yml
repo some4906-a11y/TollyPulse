@@ -1,0 +1,45 @@
+name: Historical Telugu catalogue
+on:
+  workflow_dispatch:
+    inputs:
+      load_fresh_catalogue:
+        description: "Import open catalogue into a fresh empty movie database (otherwise export only)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: historical-telugu-catalogue
+  cancel-in-progress: false
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Export open metadata
+        run: python tools/wikidata_catalog.py --output catalog-export
+        env:
+          WIKIDATA_CONTACT: ${{ secrets.WIKIDATA_CONTACT }}
+      - name: Export open cast and descriptions
+        run: python tools/wikidata_profiles.py --catalog-dir catalog-export --output profile-export
+        env:
+          WIKIDATA_CONTACT: ${{ secrets.WIKIDATA_CONTACT }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-catalogue-review
+          path: |
+            catalog-export/
+            profile-export/
+          retention-days: 7
+      - name: Load explicitly opted-in fresh catalogue
+        if: ${{ inputs.load_fresh_catalogue }}
+        run: |
+          python tools/wikidata_catalog.py --output catalog-export --upload
+          python tools/wikidata_profiles.py --output profile-export --upload
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}

@@ -1,0 +1,10 @@
+{
+  "movie_slug": "reality-2026",
+  "verified_on": "2026-12-29",
+  "providers": [
+    {"name":"BookMyShow","movie_id":"ET00526620","public_listing":"https://in.bookmyshow.com/movies/Hyderabad/reality/ET00526620","terms":"https://in.bookmyshow.com/terms-and-conditions","status":"permission_required","feed_url":null},
+    {"name":"District","movie_id":"MV235531","public_listing":"https://www.district.in/movies/reality-movie-tickets-in-hyderabad-MV235531","terms":"https://www.district.in/policies/terms-of-service/","status":"permission_required","feed_url":null},
+    {"name":"TicketNew","movie_id":"235531","public_listing":"https://ticketnew.com/movies/reality-movie-detail-235531","terms":"https://ticketnew.com/movies/terms-and-conditions","status":"permission_required","feed_url":null},
+    {"name":"Cinépolis India","movie_id":"HO00003643","public_listing":"https://cinepolisindia.com/movie-details/REALITY-HO00003643?cid=15","status":"authorization_not_confirmed","feed_url":null}
+  ]
+}

@@ -1,0 +1,6 @@
+{
+ "source":{"code":"fictional-authorized-release-feed","name":"Fictional release feed (TEST ONLY)","kind":"authorized_platform","authorization_reference":"Synthetic example only"},
+ "films":[
+   {"slug":"example-new-release-2027","title":"Example New Release","external_movie_id":"fictional-film-123","discovery_key":"fictional-film-123-rev1","source_url":"https://example.org/film/123","release_year":2027,"india_release_date":"2027-01-15"}
+ ]
+}

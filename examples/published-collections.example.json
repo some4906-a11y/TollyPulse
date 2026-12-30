@@ -1,0 +1,8 @@
+{
+  "source":{"code":"fictional-trade-source","name":"Fictional trade source (TEST ONLY)","kind":"public_report","authorization_reference":"Synthetic demonstration; not real data"},
+  "reports":[
+    {"movie_slug":"fictional-archive-movie-1960","report_key":"fictional-worldwide-1","source_url":"https://example.org/fictional-worldwide","scope":"worldwide","metric":"gross","currency_code":"INR","amount_minor":1500000000,"period_kind":"lifetime","quality":"published_unverified"},
+    {"movie_slug":"fictional-archive-movie-1960","report_key":"fictional-nizam-1","source_url":"https://example.org/fictional-nizam","scope":"territory","scope_code":"NIZAM","metric":"distributor_share","currency_code":"INR","amount_minor":250000000,"period_kind":"lifetime","quality":"trade_estimate"},
+    {"movie_slug":"fictional-archive-movie-1960","report_key":"fictional-us-1","source_url":"https://example.org/fictional-us","scope":"country","scope_code":"US","metric":"gross","currency_code":"USD","amount_minor":5000000,"period_kind":"lifetime","quality":"published_unverified"}
+  ]
+}

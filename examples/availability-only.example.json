@@ -1,0 +1,62 @@
+{
+  "source": {
+    "code": "example-manual",
+    "name": "Fictional Cinema Import Example",
+    "kind": "manual",
+    "authorization_reference": "EXAMPLE ONLY - NOT A REAL CINEMA REPORT"
+  },
+  "observations": [
+    {
+      "movie": {
+        "slug": "fictional-example-film",
+        "title": "Fictional Example Film",
+        "india_release_date": "2026-01-01",
+        "language_code": "te",
+        "version_title": "Fictional Example Film",
+        "version_release_date": "2026-01-01"
+      },
+      "market": {
+        "state_code": "AP",
+        "city_slug": "visakhapatnam",
+        "city_name": "Visakhapatnam",
+        "venue_slug": "fictional-example-cinema",
+        "venue_name": "Fictional Example Cinema",
+        "territory_code": "ANDHRA",
+        "venue_kind": "single_screen",
+        "screen_name": "Screen 1",
+        "nominal_capacity": 100
+      },
+      "external_show_id": "example-show-001",
+      "starts_at": "2026-01-01T12:00:00+05:30",
+      "format": "2D",
+      "show_kind": "regular",
+      "external_snapshot_key": "example-observation-001",
+      "observed_at": "2026-01-01T11:45:00+05:30",
+      "inventory_seats": 100,
+      "tiers": [
+        {
+          "tier_key": "standard",
+          "tier_name": "Standard",
+          "total_seats": 80,
+          "booked_seats": 0,
+          "available_seats": 45,
+          "blocked_seats": 5,
+          "quoted_price_paise": 15000,
+          "gst_bps": null
+        },
+        {
+          "tier_key": "premium",
+          "tier_name": "Premium",
+          "total_seats": 20,
+          "booked_seats": 0,
+          "available_seats": 8,
+          "blocked_seats": 1,
+          "quoted_price_paise": 25000,
+          "gst_bps": null
+        }
+      ],
+      "observation_kind": "availability_only",
+      "evidence_url": "https://example.org/synthetic-feed"
+    }
+  ]
+}
