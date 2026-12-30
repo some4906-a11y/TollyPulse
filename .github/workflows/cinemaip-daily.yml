@@ -1,0 +1,26 @@
+name: CinemaIP daily box office
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 22 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: cinemaip-daily
+  cancel-in-progress: false
+jobs:
+  import:
+    if: ${{ vars.CINEMAIP_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Import India chart for matched Telugu releases
+        run: python tools/cinemaip_daily.py
+        env:
+          CINEMAIP_API_KEY: ${{ secrets.CINEMAIP_API_KEY }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}

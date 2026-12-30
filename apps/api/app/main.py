@@ -13,6 +13,7 @@ from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
 from .config import Settings
+from . import cinemaip
 from .models import MAX_BIGINT, OverrideRequest, WalkupRequest, ShowStatusRequest
 from . import queries as q
 from .ingestion import ImportBatch, Conflict, import_batch
@@ -409,5 +410,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                              limit: Limit = 50,offset: Offset = 0,actor: str = Depends(require_admin)):
         data = await rows(request,"SELECT * FROM boxoffice.show_overrides WHERE show_id=$1 ORDER BY recorded_at DESC,id DESC LIMIT $2 OFFSET $3",show_id,limit,offset)
         return json_safe({"data":data,"limit":limit,"offset":offset})
+
+    # Proprietary provider data is never returned by the public /v1 JSON API,
+    # including the generic Vercel proxy. Only the owner/SSR server can read it.
+    @app.post("/internal/cinemaip/import", include_in_schema=False)
+    async def cinemaip_import(request: Request, body: cinemaip.Batch, actor: str=Depends(require_admin)):
+        pool=request.app.state.ingest_pool
+        if pool is None:
+            raise HTTPException(503,"Ingestion credentials not configured")
+        try:
+            return await cinemaip.import_reports(pool,body)
+        except (asyncpg.UndefinedTableError,asyncpg.InvalidSchemaNameError):
+            raise HTTPException(503,"Run optional CinemaIP schema migration first") from None
+
+    @app.get("/internal/cinemaip/board", include_in_schema=False)
+    async def cinemaip_board(request: Request, actor: str=Depends(require_admin)):
+        try:
+            return JSONResponse(content=json_safe(await cinemaip.board(request.app.state.pool)),headers={"Cache-Control":"no-store"})
+        except (asyncpg.UndefinedTableError,asyncpg.InvalidSchemaNameError):
+            raise HTTPException(503,"CinemaIP schema not installed") from None
+
+    @app.get("/internal/cinemaip/movie/{slug}", include_in_schema=False)
+    async def cinemaip_movie(request: Request, slug: Annotated[str, Path(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$",max_length=150)], actor: str=Depends(require_admin)):
+        try:
+            return JSONResponse(content=json_safe(await cinemaip.movie_report(request.app.state.pool,slug)),headers={"Cache-Control":"no-store"})
+        except (asyncpg.UndefinedTableError,asyncpg.InvalidSchemaNameError):
+            raise HTTPException(503,"CinemaIP schema not installed") from None
 
     return app
