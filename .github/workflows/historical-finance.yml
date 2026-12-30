@@ -1,0 +1,26 @@
+name: Historical Telugu film financial records
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 5 * * 0'
+permissions:
+  contents: read
+concurrency:
+  group: historical-finance
+  cancel-in-progress: false
+jobs:
+  import:
+    if: ${{ vars.OPEN_DISCOVERY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Import referenced open financial claims
+        run: python tools/wikidata_finance.py
+        env:
+          WIKIDATA_CONTACT: ${{ secrets.WIKIDATA_CONTACT }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}

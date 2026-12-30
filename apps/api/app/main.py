@@ -13,7 +13,7 @@ from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
 from .config import Settings
-from . import cinemaip
+from . import cinemaip, historical_finance
 from .models import MAX_BIGINT, OverrideRequest, WalkupRequest, ShowStatusRequest
 from . import queries as q
 from .ingestion import ImportBatch, Conflict, import_batch
@@ -145,6 +145,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         async def load():
             return envelope(at,await get_movie(request,slug,at))
         return await run_cached(request,"movie",dict(slug=slug),ctx,load)
+
+    @app.get("/v1/movies/{slug}/historical-finance")
+    async def movie_historical_finance(request: Request, slug: str, ctx=Depends(cutoff)):
+        at,_=ctx
+        async def load():
+            m=await get_movie(request,slug,at)
+            data=await historical_finance.movie_claims(request.app.state.pool,m["id"],at)
+            return envelope(at,data,coverage="wikidata_referenced_claims_not_verified_totals")
+        return await run_cached(request,"historical-finance",dict(slug=slug),ctx,load)
 
     @app.get("/v1/movies/{slug}/profile")
     async def movie_profile(request: Request,slug: str,ctx=Depends(cutoff)):
@@ -367,6 +376,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(409,str(exc)) from None
         except (asyncpg.ForeignKeyViolationError,asyncpg.CheckViolationError,asyncpg.DataError):
             raise HTTPException(422,"Archive import rejected; no batch rows committed") from None
+
+    @app.get("/v1/admin/wikidata-finance/ids",include_in_schema=False)
+    async def wikidata_finance_ids(request: Request,actor: str=Depends(require_admin)):
+        return {"qids":await historical_finance.previously_tracked(request.app.state.pool)}
+
+    @app.post("/v1/admin/wikidata-finance/import",include_in_schema=False)
+    async def wikidata_finance_import(request: Request,body: historical_finance.Batch,actor: str=Depends(require_admin)):
+        return await archive_import(request,body,historical_finance.import_batch)
 
     @app.post("/v1/admin/discover")
     async def auto_discover(request: Request,body: DiscoveryBatch,actor: str=Depends(require_admin)):
