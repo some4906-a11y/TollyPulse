@@ -17,6 +17,7 @@ from feed_client import (
 BASE = "https://cinemaip-api-48276813435.asia-south1.run.app"
 
 LIMIT = 25
+CATALOGUE_LIMIT = 100
 CHART_DAYS = 7
 
 
@@ -188,6 +189,7 @@ def fetch_stage(stage, url, **kwargs):
     print(f"Starting: {stage}", flush=True)
 
     try:
+
         result = request_json(url, **kwargs)
 
         print(f"Successful: {stage}", flush=True)
@@ -217,9 +219,7 @@ def fetch_stage(stage, url, **kwargs):
 def main():
 
     token = os.environ.get("CINEMAIP_API_KEY", "")
-
     admin = os.environ.get("ADMIN_TOKEN", "")
-
     base_url = os.environ.get("API_BASE_URL", "")
 
     if not token or len(admin) < 32 or not base_url:
@@ -259,7 +259,7 @@ def main():
 
     end = date.fromisoformat(charts["as_of"])
 
-    # Step 2: Fetch recent Telugu movie catalogue.
+    # Step 2: Fetch up to 100 recent Telugu catalogue movies.
 
     catalogue_url = (
         BASE
@@ -270,7 +270,7 @@ def main():
                 end - timedelta(days=179)
             ),
             "released_to": str(end),
-            "limit": LIMIT,
+            "limit": CATALOGUE_LIMIT,
             "offset": 0
         })
     )
@@ -342,7 +342,10 @@ def main():
         timeout=120
     )
 
-    print("\nImport completed successfully.", flush=True)
+    print(
+        "\nImport completed successfully.",
+        flush=True
+    )
 
     print(
         "Import counts:",
